@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StockSense - Market Intelligence Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #3b82f6, #6366f1);
+      --dark-bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-hover: #334155;
+      --accent-blue: #3b82f6;
+      --accent-yellow: #f59e0b;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+    
+    body { 
+      background: var(--dark-bg); 
+      font-family: 'Inter', sans-serif; 
+      color: var(--text-primary); 
+      min-height: 100vh; 
+      display: flex; 
+      flex-direction: column; 
+    }
+    
+    .navbar { 
+      background: var(--primary-gradient); 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      padding: 0.8rem 0;
+    }
+    
+    .navbar-brand { 
+      font-weight: 700; 
+      font-size: 1.8rem; 
+      color: #fff !important;
+      display: flex;
+      align-items: center;
+    }
+    
+    .navbar-brand i {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.5rem;
+      border-radius: 10px;
+      margin-right: 0.7rem;
+    }
+    
+    .tagline {
+      font-size: 0.9rem;
+      font-weight: 400;
+      opacity: 0.9;
+      letter-spacing: 0.5px;
+    }
+    
+    .main-container { 
+      padding: 2.5rem 0; 
+      flex: 1; 
+    }
+    
+    .section-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    
+    .section-subtitle {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+    }
+    
+    .card { 
+      background: var(--card-bg); 
+      border: none; 
+      border-radius: 16px; 
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: flex; 
+      flex-direction: column;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+    }
+    
+    .card-header { 
+      background: var(--primary-gradient);
+      font-weight: 600; 
+      color: #fff; 
+      border-bottom: none; 
+      border-radius: 16px 16px 0 0;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .card-header i {
+      font-size: 1.2rem;
+      margin-right: 0.5rem;
+    }
+    
+    .card-body { 
+      flex: 1; 
+      display: flex; 
+      flex-direction: column; 
+      overflow: hidden;
+      padding: 1.5rem;
+    }
+    
+    .company-list-container { 
+      flex: 1; 
+      overflow-y: auto; 
+      padding-right: 10px; 
+      max-height: 400px; 
+    }
+    
+    .company-item { 
+      padding: 1rem; 
+      margin-bottom: 0.75rem; 
+      border-radius: 12px; 
+      background: rgba(255, 255, 255, 0.05); 
+      cursor: pointer; 
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      border-left: 3px solid transparent;
+    }
+    
+    .company-item:hover { 
+      background: rgba(255, 255, 255, 0.1); 
+      border-left: 3px solid var(--accent-blue);
+    }
+    
+    .company-item.selected { 
+      background: rgba(59, 130, 246, 0.2); 
+      color: #fff; 
+      border-left: 3px solid var(--accent-blue);
+    }
+    
+    .company-item .ticker {
+      background: var(--primary-gradient);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      margin-right: 0.75rem;
+    }
+    
+    .news-content { 
+      flex: 1; 
+      overflow-y: auto; 
+      padding-right: 10px; 
+      max-height: 500px; 
+    }
+    
+    .news-card { 
+      background: rgba(255, 255, 255, 0.05); 
+      border-radius: 14px; 
+      padding: 1.25rem; 
+      margin-bottom: 1.25rem; 
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+    }
+    
+    .news-card:hover { 
+      transform: translateY(-3px); 
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      border-left: 4px solid var(--accent-yellow);
+    }
+    
+    .news-title { 
+      font-weight: 600; 
+      font-size: 1.05rem; 
+      color: var(--accent-blue); 
+      text-decoration: none; 
+      display: block;
+      margin-bottom: 0.5rem;
+      line-height: 1.4;
+    }
+    
+    .news-title:hover { 
+      color: var(--accent-yellow); 
+    }
+    
+    .news-description { 
+      font-size: 0.92rem; 
+      color: var(--text-secondary); 
+      margin-top: 0.5rem; 
+      line-height: 1.5;
+    }
+    
+    .news-meta { 
+      display: flex; 
+      justify-content: space-between; 
+      font-size: 0.82rem; 
+      color: var(--text-muted); 
+      margin-top: 1rem; 
+      align-items: center;
+    }
+    
+    .sentiment-badge {
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .sentiment-positive {
+      background: rgba(16, 185, 129, 0.2);
+      color: #10b981;
+    }
+    
+    .sentiment-negative {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+    }
+    
+    .sentiment-neutral {
+      background: rgba(156, 163, 175, 0.2);
+      color: #9ca3af;
+    }
+    
+    .summary-box { 
+      background: rgba(255, 255, 255, 0.05); 
+      border-radius: 14px; 
+      padding: 1.5rem; 
+      margin-top: 1.5rem; 
+      border-left: 5px solid var(--accent-yellow); 
+      flex: 1; 
+      display: flex; 
+      flex-direction: column; 
+      max-height: 400px; 
+    }
+    
+    .summary-content { 
+      flex: 1; 
+      overflow-y: auto; 
+      font-size: 0.95rem; 
+      line-height: 1.6; 
+      color: var(--text-primary); 
+      margin-top: 0.75rem; 
+    }
+    
+    .market-overview {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .market-card {
+      flex: 1;
+      min-width: 200px;
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .market-card .title {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .market-card .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    
+    .market-card .change {
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+    
+    .change.positive {
+      color: var(--accent-green);
+    }
+    
+    .change.negative {
+      color: var(--accent-red);
+    }
+    
+    .chart-container {
+      height: 120px;
+      margin-top: 0.75rem;
+    }
+    
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      margin: 1rem 0;
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+    
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    
+    ::-webkit-scrollbar { 
+      width: 8px; 
+    }
+    
+    ::-webkit-scrollbar-thumb { 
+      background: rgba(255, 255, 255, 0.15); 
+      border-radius: 4px; 
+    }
+    
+    ::-webkit-scrollbar-thumb:hover { 
+      background: rgba(255, 255, 255, 0.25); 
+    }
+    
+    footer { 
+      background: rgba(15, 23, 42, 0.95); 
+      color: var(--text-secondary); 
+      padding: 1.5rem 0; 
+      text-align: center; 
+      margin-top: 3rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    footer .footer-name { 
+      color: var(--accent-yellow); 
+      font-weight: 600; 
+    }
+    
+    .btn-primary {
+      background: var(--primary-gradient);
+      border: none;
+      border-radius: 10px;
+      padding: 0.5rem 1.25rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .btn-outline-light {
+      border-radius: 10px;
+      padding: 0.5rem 1.25rem;
+    }
+    
+    .form-control {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+    }
+    
+    .form-control:focus {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+      color: var(--text-primary);
+    }
+    
+    .input-group-text {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      border-radius: 10px;
+    }
+    
+    /* Animation for loading */
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+    
+    .loading-pulse {
+      animation: pulse 1.5s infinite;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+      .market-overview {
+        flex-direction: column;
+      }
+      
+      .market-card {
+        width: 100%;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .navbar-brand {
+        font-size: 1.5rem;
+      }
+      
+      .tagline {
+        display: none;
+      }
+      
+      .section-title {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#"><i class="fas fa-chart-line"></i>StockSense</a>
+      <span class="tagline">Advanced Market Intelligence Platform</span>
+      
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link active" href="#"><i class="fas fa-home me-1"></i> Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#"><i class="fas fa-chart-pie me-1"></i> Analysis</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#"><i class="fas fa-bell me-1"></i> Alerts</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#"><i class="fas fa-cog me-1"></i> Settings</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container main-container">
+    <!-- Market Overview Section -->
+    <div class="market-overview">
+      <div class="market-card">
+        <div class="title">NIFTY 50</div>
+        <div class="value">22,415.65</div>
+        <div class="change positive"><i class="fas fa-caret-up me-1"></i> +124.35 (0.56%)</div>
+        <div class="chart-container">
+          <canvas id="niftyChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="market-card">
+        <div class="title">SENSEX</div>
+        <div class="value">73,895.54</div>
+        <div class="change positive"><i class="fas fa-caret-up me-1"></i> +385.75 (0.52%)</div>
+        <div class="chart-container">
+          <canvas id="sensexChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="market-card">
+        <div class="title">USD/INR</div>
+        <div class="value">83.42</div>
+        <div class="change negative"><i class="fas fa-caret-down me-1"></i> -0.18 (0.22%)</div>
+        <div class="chart-container">
+          <canvas id="forexChart"></canvas>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row mb-4">
+      <div class="col-12">
+        <h2 class="section-title">Stay Ahead with Real-Time Market Intelligence</h2>
+        <p class="section-subtitle">Track companies, read the latest headlines, and generate AI-powered insights.</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left Panel -->
+      <div class="col-lg-3 col-md-4">
+        <div class="card">
+          <div class="card-header">
+            <span><i class="fas fa-building me-2"></i>Tracked Companies</span>
+            <span class="badge bg-light text-dark" id="selectedCount">0</span>
+          </div>
+          <div class="card-body">
+            <!-- Search Box -->
+            <div class="input-group mb-3">
+              <input type="text" id="companySearch" class="form-control" placeholder="Search company...">
+              <button class="btn btn-primary" id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+
+            <div class="company-list-container" id="companyList">
+              <div class="company-item" data-company="Reliance Industries" data-ticker="RELIANCE">
+                <span class="ticker">RELIANCE</span> Reliance Industries
+              </div>
+              <div class="company-item" data-company="Tata Consultancy Services" data-ticker="TCS">
+                <span class="ticker">TCS</span> Tata Consultancy Services
+              </div>
+              <div class="company-item" data-company="HDFC Bank" data-ticker="HDFCBANK">
+                <span class="ticker">HDFCBANK</span> HDFC Bank
+              </div>
+              <div class="company-item" data-company="Infosys" data-ticker="INFY">
+                <span class="ticker">INFY</span> Infosys
+              </div>
+              <div class="company-item" data-company="ICICI Bank" data-ticker="ICICIBANK">
+                <span class="ticker">ICICIBANK</span> ICICI Bank
+              </div>
+              <div class="company-item" data-company="Hindustan Unilever" data-ticker="HINDUNILVR">
+                <span class="ticker">HINDUNILVR</span> Hindustan Unilever
+              </div>
+              <div class="company-item" data-company="State Bank of India" data-ticker="SBIN">
+                <span class="ticker">SBIN</span> State Bank of India
+              </div>
+              <div class="company-item" data-company="Bajaj Finance" data-ticker="BAJFINANCE">
+                <span class="ticker">BAJFINANCE</span> Bajaj Finance
+              </div>
+              <div class="company-item" data-company="Bharti Airtel" data-ticker="BHARTIARTL">
+                <span class="ticker">BHARTIARTL</span> Bharti Airtel
+              </div>
+              <div class="company-item" data-company="Kotak Mahindra Bank" data-ticker="KOTAKBANK">
+                <span class="ticker">KOTAKBANK</span> Kotak Mahindra Bank
+              </div>
+            </div>
+            
+            <div class="stats-bar">
+              <div class="stat-item">
+                <div class="stat-value" id="totalCompanies">10</div>
+                <div class="stat-label">Total</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="selectedCompanies">0</div>
+                <div class="stat-label">Selected</div>
+              </div>
+            </div>
+            
+            <div class="d-grid gap-2 mt-2">
+              <button class="btn btn-outline-primary" id="selectAllBtn"><i class="fas fa-check-circle me-2"></i>Select All</button>
+              <button class="btn btn-outline-secondary" id="deselectAllBtn"><i class="fas fa-times-circle me-2"></i>Clear All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Panel -->
+      <div class="col-lg-5 col-md-8">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-newspaper me-2"></i>Market News & Analysis</span>
+            <div>
+              <button class="btn btn-sm btn-outline-light me-2" id="refreshBtn"><i class="fas fa-sync-alt"></i></button>
+              <button class="btn btn-sm btn-primary" id="fetchBtn"><i class="fas fa-download me-1"></i> Fetch News</button>
+            </div>
+          </div>
+          <div class="card-body" style="display:flex; flex-direction:column; height:600px;">
+            <div id="loading" class="text-center py-5" style="display:none;">
+              <div class="spinner-border text-info"></div>
+              <p class="mt-2">Loading latest market news...</p>
+            </div>
+            <div id="newsContainer" class="news-content">
+              <p class="text-center text-muted mt-5"><i class="fas fa-newspaper fa-3x mb-3"></i><br>Select companies and fetch news to begin</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="col-lg-4 col-md-12">
+        <div class="card">
+          <div class="card-header"><i class="fas fa-lightbulb me-2"></i>AI Insights & Summary</div>
+          <div class="card-body">
+            <div class="d-grid gap-2">
+              <button class="btn btn-warning" id="summarizeBtn" disabled>
+                <i class="fas fa-file-alt me-2"></i> Generate AI Summary
+              </button>
+              <button class="btn btn-outline-info" id="analyzeSentimentBtn" disabled>
+                <i class="fas fa-chart-line me-2"></i> Analyze Market Sentiment
+              </button>
+            </div>
+            
+            <div id="summaryBox" class="summary-box" style="display:none;">
+              <h6><i class="fas fa-file-contract text-warning me-2"></i>AI-Powered Summary</h6>
+              <div id="summaryText" class="summary-content"></div>
+              <div class="d-flex justify-content-between mt-3">
+                <span id="summaryStats" class="badge bg-secondary"></span>
+                <div>
+                  <button class="btn btn-sm btn-outline-light me-2" id="copySummaryBtn">
+                    <i class="fas fa-copy me-1"></i> Copy
+                  </button>
+                  <button class="btn btn-sm btn-success" id="shareWhatsappBtn">
+                    <i class="fab fa-whatsapp me-1"></i> Share
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div id="sentimentBox" class="summary-box mt-3" style="display:none; border-left: 5px solid #10b981;">
+              <h6><i class="fas fa-smile text-success me-2"></i>Market Sentiment</h6>
+              <div id="sentimentIndicator" class="d-flex align-items-center mb-3">
+                <div class="progress flex-grow-1 me-3" style="height: 8px;">
+                  <div class="progress-bar bg-success" role="progressbar" style="width: 65%;"></div>
+                </div>
+                <span class="badge bg-success">Positive</span>
+              </div>
+              <div id="sentimentText" class="summary-content">
+                Overall market sentiment is positive based on recent news coverage. Technology and banking sectors showing strong positive momentum.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 text-md-start">
+          <p>&copy; 2025 StockSense | Created by <span class="footer-name">Krisha G S</span></p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <p class="mb-0"><i class="fas fa-shield-alt me-1"></i> Secure & Private</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let newsData = [];
+    let summaryText = "";
+    
+    // Initialize market charts
+    function initCharts() {
+      // Nifty Chart
+      const niftyCtx = document.getElementById('niftyChart').getContext('2d');
+      new Chart(niftyCtx, {
+        type: 'line',
+        data: {
+          labels: ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'],
+          datasets: [{
+            label: 'NIFTY 50',
+            data: [22250, 22280, 22320, 22380, 22400, 22420, 22415],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            tension: 0.4,
+            fill: true,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { display: false },
+            x: { display: false }
+          },
+          elements: { point: { radius: 0 } }
+        }
+      });
+      
+      // Sensex Chart
+      const sensexCtx = document.getElementById('sensexChart').getContext('2d');
+      new Chart(sensexCtx, {
+        type: 'line',
+        data: {
+          labels: ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'],
+          datasets: [{
+            label: 'SENSEX',
+            data: [73500, 73600, 73750, 73800, 73900, 73950, 73895],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            tension: 0.4,
+            fill: true,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { display: false },
+            x: { display: false }
+          },
+          elements: { point: { radius: 0 } }
+        }
+      });
+      
+      // Forex Chart
+      const forexCtx = document.getElementById('forexChart').getContext('2d');
+      new Chart(forexCtx, {
+        type: 'line',
+        data: {
+          labels: ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'],
+          datasets: [{
+            label: 'USD/INR',
+            data: [83.60, 83.55, 83.50, 83.48, 83.45, 83.43, 83.42],
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            tension: 0.4,
+            fill: true,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { display: false },
+            x: { display: false }
+          },
+          elements: { point: { radius: 0 } }
+        }
+      });
+    }
+
+    function updateSelectedCount() {
+      const selected = document.querySelectorAll('#companyList .company-item.selected').length;
+      document.getElementById('selectedCount').textContent = selected;
+      document.getElementById('selectedCompanies').textContent = selected;
+      document.getElementById('fetchBtn').disabled = selected === 0;
+    }
+
+    function getSelectedCompanies() {
+      return Array.from(document.querySelectorAll('#companyList .company-item.selected'))
+        .map(i => i.getAttribute('data-company'));
+    }
+
+    function toggleCompanySelection(el){ 
+      el.classList.toggle('selected'); 
+      updateSelectedCount();
+    }
+    
+    function selectAllCompanies(){ 
+      document.querySelectorAll('.company-item').forEach(i => i.classList.add('selected')); 
+      updateSelectedCount();
+    }
+    
+    function deselectAllCompanies(){ 
+      document.querySelectorAll('.company-item').forEach(i => i.classList.remove('selected')); 
+      updateSelectedCount();
+    }
+
+    async function fetchNews() {
+      document.getElementById('loading').style.display='block';
+      document.getElementById('newsContainer').innerHTML='';
+      try {
+        const companies = getSelectedCompanies();
+        // Simulate API call with mock data
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // Mock news data
+        newsData = [
+          {
+            title: "Reliance Industries announces major green energy initiative",
+            content: "Reliance Industries Ltd plans to invest ₹75,000 crore in green energy projects over the next three years, chairman Mukesh Ambani announced at the company's annual general meeting.",
+            url: "#",
+            source: "Economic Times",
+            publishedAt: new Date().toISOString(),
+            sentiment: "positive"
+          },
+          {
+            title: "TCS reports strong Q4 results, beats estimates",
+            content: "Tata Consultancy Services reported a 16% year-on-year increase in net profit for the fourth quarter, exceeding analyst expectations amid strong demand for digital services.",
+            url: "#",
+            source: "Business Standard",
+            publishedAt: new Date(Date.now() - 2*60*60*1000).toISOString(),
+            sentiment: "positive"
+          },
+          {
+            title: "HDFC Bank faces regulatory scrutiny over digital outages",
+            content: "The RBI has asked HDFC Bank to submit a detailed report on recent outages in its digital banking platforms, which have affected customers multiple times this year.",
+            url: "#",
+            source: "Financial Express",
+            publishedAt: new Date(Date.now() - 5*60*60*1000).toISOString(),
+            sentiment: "negative"
+          },
+          {
+            title: "Infosys expands European presence with new delivery center",
+            content: "Infosys has announced the opening of a new technology delivery center in Poland, creating over 500 jobs to serve its growing client base across Europe.",
+            url: "#",
+            source: "Reuters",
+            publishedAt: new Date(Date.now() - 8*60*60*1000).toISOString(),
+            sentiment: "positive"
+          }
+        ];
+        
+        displayNews(newsData);
+        document.getElementById('summarizeBtn').disabled = false;
+        document.getElementById('analyzeSentimentBtn').disabled = false;
+      } catch {
+        document.getElementById('newsContainer').innerHTML='<p class="text-danger text-center py-4"><i class="fas fa-exclamation-triangle me-2"></i>Error loading news. Please try again.</p>';
+      } finally {
+        document.getElementById('loading').style.display='none';
+      }
+    }
+
+    function displayNews(articles){
+      if(!articles.length){ 
+        document.getElementById('newsContainer').innerHTML='<p class="text-muted text-center py-5">No news available for selected companies</p>'; 
+        return; 
+      }
+      
+      let html='';
+      articles.forEach((a, idx)=>{
+        const date = a.publishedAt ? new Date(a.publishedAt) : new Date();
+        const timeString = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const dateString = date.toLocaleDateString();
+        
+        html += `
+          <div class="news-card">
+            <a href="${a.url}" target="_blank" class="news-title">${a.title}</a>
+            <p class="news-description">${a.content}</p>
+            <div class="news-meta">
+              <div>
+                <span class="source">${a.source}</span>
+                <span class="ms-2">${dateString} ${timeString}</span>
+              </div>
+              <span class="sentiment-badge sentiment-${a.sentiment || 'neutral'}">
+                ${a.sentiment ? a.sentiment.charAt(0).toUpperCase() + a.sentiment.slice(1) : 'Neutral'}
+              </span>
+            </div>
+            <button class="btn btn-sm btn-outline-warning mt-2" onclick="summarizeSingle(${idx})">
+              <i class="fas fa-lightbulb me-1"></i> Summarize This
+            </button>
+          </div>`;
+      });
+      document.getElementById('newsContainer').innerHTML=html;
+    }
+
+    async function summarizeSingle(idx){
+      const article = newsData[idx];
+      // Simulate API call
+      document.getElementById('summaryBox').style.display = 'block';
+      document.getElementById('summaryText').textContent = "Generating summary...";
+      
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      const mockSummary = `Summary: ${article.title}. ${article.content.substring(0, 150)}...`;
+      showSummary(mockSummary);
+    }
+
+    async function summarizeNews(){
+      if(!newsData.length) return;
+      
+      document.getElementById('summaryBox').style.display = 'block';
+      document.getElementById('summaryText').textContent = "Analyzing news and generating comprehensive summary...";
+      
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      const mockSummary = "Based on current market news, Reliance Industries is making significant strides in green energy with a major investment announcement. TCS shows strong financial performance exceeding expectations, while Infosys continues its global expansion. HDFC Bank faces some regulatory challenges but maintains strong fundamentals. Overall market sentiment appears positive with technology and energy sectors leading growth.";
+      showSummary(mockSummary);
+    }
+    
+    function analyzeSentiment() {
+      document.getElementById('sentimentBox').style.display = 'block';
+      // In a real application, this would be calculated based on news sentiment analysis
+    }
+
+    function showSummary(text){
+      summaryText=text;
+      document.getElementById('summaryBox').style.display='block';
+      document.getElementById('summaryText').textContent=text;
+      document.getElementById('summaryStats').textContent=text.split(' ').length+' words, '+Math.ceil(text.length/1000)+' min read';
+    }
+
+    function copySummary(){
+      if(summaryText) {
+        navigator.clipboard.writeText(summaryText);
+        
+        // Show feedback
+        const btn = document.getElementById('copySummaryBtn');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+        setTimeout(() => {
+          btn.innerHTML = originalHtml;
+        }, 2000);
+      }
+    }
+
+    function shareOnWhatsapp(){
+      if(summaryText) window.open(`https://wa.me/?text=${encodeURIComponent('StockSense Summary:\n\n' + summaryText)}`);
+    }
+
+    function searchCompany(){
+      const val=document.getElementById('companySearch').value.trim().toLowerCase();
+      if(val){
+        document.querySelectorAll('.company-item').forEach(item => {
+          const companyName = item.getAttribute('data-company').toLowerCase();
+          const ticker = item.getAttribute('data-ticker').toLowerCase();
+          if(companyName.includes(val) || ticker.includes(val)) {
+            item.style.display = 'flex';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      } else {
+        document.querySelectorAll('.company-item').forEach(item => {
+          item.style.display = 'flex';
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      initCharts();
+      updateSelectedCount();
+      
+      document.querySelectorAll('.company-item').forEach(i => i.addEventListener('click',() => toggleCompanySelection(i)));
+      document.getElementById('selectAllBtn').addEventListener('click', selectAllCompanies);
+      document.getElementById('deselectAllBtn').addEventListener('click', deselectAllCompanies);
+      document.getElementById('fetchBtn').addEventListener('click', fetchNews);
+      document.getElementById('refreshBtn').addEventListener('click', fetchNews);
+      document.getElementById('summarizeBtn').addEventListener('click', summarizeNews);
+      document.getElementById('analyzeSentimentBtn').addEventListener('click', analyzeSentiment);
+      document.getElementById('copySummaryBtn').addEventListener('click', copySummary);
+      document.getElementById('shareWhatsappBtn').addEventListener('click', shareOnWhatsapp);
+      document.getElementById('searchBtn').addEventListener('click', searchCompany);
+      document.getElementById('companySearch').addEventListener('input', searchCompany);
+      document.getElementById('companySearch').addEventListener('keypress', e => { if(e.key==='Enter') searchCompany(); });
+    });
+  </script>
+</body>
+</html>
